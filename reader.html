@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>অনলাইনে পড়ুন | প্রজেক্ট রিভাইভিং দারুল হিকমা</title>
+<meta name="description" content="ব্রাউজারেই EPUB বই পড়ুন।">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="প্রজেক্ট রিভাইভিং দারুল হিকমা">
+<meta property="og:title" content="অনলাইনে পড়ুন | প্রজেক্ট রিভাইভিং দারুল হিকমা">
+<meta property="og:description" content="ব্রাউজারেই EPUB বই পড়ুন।">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/theme.js"></script>
+</head>
+<body>
+<header><div class="bar">
+<a class="brand" href="index.html">প্রজেক্ট রিভাইভিং দারুল হিকমা</a>
+<nav><a href="index.html#books">বইসমূহ</a><a href="index.html#about">প্রকল্প সম্পর্কে</a>
+<button class="toggle" id="themeBtn" onclick="dhToggleTheme()">☀ হালকা</button></nav>
+</div></header>
+
+<main>
+<h1 id="rtitle" style="color:var(--accent);font-size:1.4rem"></h1>
+<div class="controls">
+<button class="chip" id="prev">← আগের পৃষ্ঠা</button>
+<button class="chip" id="next">পরের পৃষ্ঠা →</button>
+<button class="chip" id="smaller">অক্ষর −</button>
+<button class="chip" id="bigger">অক্ষর +</button>
+<span id="loc" style="color:var(--muted)"></span>
+</div>
+<div id="viewer" style="background:#fff;color:#111;border-radius:14px;min-height:70vh;padding:1rem"></div>
+<p id="rerr" style="color:var(--muted)"></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js"></script>
+<script>
+var p=new URLSearchParams(location.search);
+var file=p.get('file')||'', title=p.get('title')||'বই';
+document.getElementById('rtitle').textContent=title;
+document.title=title+' — অনলাইনে পড়ুন';
+if(!file){document.getElementById('rerr').textContent='কোনো বই নির্দিষ্ট করা হয়নি।';}
+else{
+  var book=ePub('books/'+file);
+  var rendition=book.renderTo('viewer',{width:'100%',height:'72vh',spread:'none'});
+  var size=110;
+  rendition.display().catch(function(e){document.getElementById('rerr').textContent='বইটি লোড করা যায়নি: '+e;});
+  rendition.themes.fontSize(size+'%');
+  document.getElementById('prev').onclick=function(){rendition.prev();};
+  document.getElementById('next').onclick=function(){rendition.next();};
+  document.getElementById('bigger').onclick=function(){size=Math.min(200,size+10);rendition.themes.fontSize(size+'%');};
+  document.getElementById('smaller').onclick=function(){size=Math.max(70,size-10);rendition.themes.fontSize(size+'%');};
+  document.addEventListener('keyup',function(e){if(e.key==='ArrowLeft')rendition.prev();if(e.key==='ArrowRight')rendition.next();});
+  rendition.on('relocated',function(loc){
+    if(loc&&loc.start&&loc.start.percentage!=null)
+      document.getElementById('loc').textContent=Math.round(loc.start.percentage*100)+'%'.replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];});
+  });
+}
+</script>
+<footer>
+<div class="serif">আধুনিকায়নে<br><b>সায়েম ইসতিয়াক</b><br>প্রজেক্ট রিভাইভিং দারুল হিকমা</div>
+<p>স্ক্যান করা বাংলা বইয়ের পেশাদার ডিজিটাল সংস্করণ — EPUB ও A5 PDF, সম্পূর্ণ বিনামূল্যে।</p>
+</footer>
+</body>
+</html>

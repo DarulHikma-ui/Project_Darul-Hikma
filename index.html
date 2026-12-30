@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>প্রজেক্ট রিভাইভিং দারুল হিকমা — বাংলা বইয়ের ডিজিটাল লাইব্রেরি</title>
+<meta name="description" content="স্ক্যান করা বাংলা বইয়ের আধুনিক ডিজিটাল সংস্করণ — অনলাইনে পড়ুন, EPUB ও PDF ফ্রি ডাউনলোড করুন।">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="প্রজেক্ট রিভাইভিং দারুল হিকমা">
+<meta property="og:title" content="প্রজেক্ট রিভাইভিং দারুল হিকমা — বাংলা বইয়ের ডিজিটাল লাইব্রেরি">
+<meta property="og:description" content="স্ক্যান করা বাংলা বইয়ের আধুনিক ডিজিটাল সংস্করণ — অনলাইনে পড়ুন, EPUB ও PDF ফ্রি ডাউনলোড করুন।">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/theme.js"></script>
+</head>
+<body>
+<header><div class="bar">
+<a class="brand" href="index.html">প্রজেক্ট রিভাইভিং দারুল হিকমা</a>
+<nav><a href="index.html#books">বইসমূহ</a><a href="index.html#about">প্রকল্প সম্পর্কে</a>
+<button class="toggle" id="themeBtn" onclick="dhToggleTheme()">☀ হালকা</button></nav>
+</div></header>
+
+<main>
+<div class="hero">
+<h1>প্রজেক্ট রিভাইভিং দারুল হিকমা</h1>
+<p class="sub">স্ক্যান করা বাংলা বইয়ের পেশাদার ডিজিটাল সংস্করণ — অনলাইনে পড়ুন, EPUB ও A5 PDF বিনামূল্যে ডাউনলোড করুন</p>
+<div class="credit">আধুনিকায়নে<br><b>সায়েম ইসতিয়াক</b></div>
+<div class="stats">
+<div class="stat"><b>৮টি</b><span>বই</span></div>
+<div class="stat"><b>১,১৪৬</b><span>স্ক্যান পৃষ্ঠা</span></div>
+<div class="stat"><b>~২,৬৪,৪০০</b><span>শব্দ</span></div>
+<div class="stat"><b>৭৬৮</b><span>লিংক করা টীকা</span></div>
+</div>
+</div>
+
+<div class="controls" id="books">
+<input id="q" type="search" placeholder="বই বা লেখক খুঁজুন…" aria-label="খুঁজুন">
+<button class="chip active" data-topic="all">সব</button>
+<button class="chip" data-topic="History">ইতিহাস</button>
+<button class="chip" data-topic="Islam">ইসলাম</button>
+</div>
+<div class="grid" id="grid"><p class="empty">লোড হচ্ছে…</p></div>
+
+<section class="about" id="about">
+<h2>প্রকল্প সম্পর্কে</h2>
+<p><b>প্রজেক্ট রিভাইভিং দারুল হিকমা</b> স্ক্যান করা বাংলা বইকে আধুনিক, পেশাদার ডিজিটাল সংস্করণে রূপান্তর করে — যাতে হারিয়ে যেতে বসা বইগুলো নতুন পাঠকের হাতে পৌঁছায়। প্রতিটি বই সায়েম ইসতিয়াকের আধুনিকায়নে EPUB ও A5 PDF দুই ফরম্যাটেই প্রকাশিত হয়।</p>
+<h3>আমাদের মানদণ্ড</h3>
+<ul>
+<li>মূল প্রচ্ছদ নতুন করে তৈরি — পূর্ণ-ব্লিড, সাদা স্ট্রিপ ছাড়া, ১০০ KB-এর নিচে</li>
+<li>জাস্টিফাইড মূল টেক্সট, লিংক করা সূচিপত্র ও টীকা (টীকা থেকে মূল লেখায় ফিরে যাওয়ার লিংকসহ)</li>
+<li>OCR-এর ভুল ও মূল ছাপার স্পষ্ট ভুল সংশোধন — অর্থ, নাম, তারিখ ও তথ্য অপরিবর্তিত</li>
+<li>PDF-এ বাংলা সংখ্যায় পৃষ্ঠা নম্বর; প্রকাশনা পৃষ্ঠার নিচের অংশে কৃতিত্ব ব্লক</li>
+<li>স্ক্যানে যা নেই (প্রকাশক/ISBN/তারিখ) তা উদ্ভাবন করা হয় না — জানা ঘাটতি প্রতিটি বইয়ের পৃষ্ঠায় উল্লেখ থাকে</li>
+</ul>
+<p>কোনো বইয়ের হারানো পৃষ্ঠা আপনার কাছে থাকলে পাঠিয়ে দিন — সেই বইটি হালনাগাদ করে নতুন সংস্করণ প্রকাশ করা হবে।</p>
+</section>
+</main>
+<footer>
+<div class="serif">আধুনিকায়নে<br><b>সায়েম ইসতিয়াক</b><br>প্রজেক্ট রিভাইভিং দারুল হিকমা</div>
+<p>স্ক্যান করা বাংলা বইয়ের পেশাদার ডিজিটাল সংস্করণ — EPUB ও A5 PDF, সম্পূর্ণ বিনামূল্যে।</p>
+</footer>
+<script>
+var BOOKS=[], topic='all';
+function bn(n){return String(n).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];}).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function render(){
+  var q=document.getElementById('q').value.trim();
+  var list=BOOKS.filter(function(b){
+    return (topic==='all'||b.category===topic) && (!q || b.title.indexOf(q)>-1 || b.author.indexOf(q)>-1);
+  });
+  var g=document.getElementById('grid');
+  if(!list.length){g.innerHTML='<p class="empty">কোনো বই পাওয়া যায়নি।</p>';return;}
+  g.innerHTML=list.map(function(b){
+    return '<article class="card"><a href="'+b.url+'"><img loading="lazy" src="'+b.cover+'" alt="'+b.title+'"></a>'+
+    '<div class="body"><span class="tag">'+b.category_bn+'</span>'+
+    '<h3><a href="'+b.url+'">'+b.title+'</a></h3>'+
+    '<div class="author">'+b.author+'</div>'+
+    '<div class="meta">'+bn(b.scanned_pages)+' স্ক্যান পৃষ্ঠা · ~'+bn(b.words)+' শব্দ'+(b.notes?' · '+bn(b.notes)+' টীকা':'')+'</div>'+
+    '</div></article>';
+  }).join('');
+}
+fetch('search.json').then(function(r){return r.json();}).then(function(d){BOOKS=d;render();});
+document.getElementById('q').addEventListener('input',render);
+document.querySelectorAll('.chip').forEach(function(c){c.addEventListener('click',function(){
+  document.querySelectorAll('.chip').forEach(function(x){x.classList.remove('active');});
+  c.classList.add('active');topic=c.dataset.topic;render();
+});});
+</script>
+</body>
+</html>
