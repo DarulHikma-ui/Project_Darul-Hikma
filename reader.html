@@ -5,11 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>অনলাইনে পড়ুন | প্রজেক্ট রিভাইভিং দারুল হিকমা</title>
 <meta name="description" content="ব্রাউজারেই EPUB বই পড়ুন।">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="প্রজেক্ট রিভাইভিং দারুল হিকমা">
-<meta property="og:title" content="অনলাইনে পড়ুন | প্রজেক্ট রিভাইভিং দারুল হিকমা">
-<meta property="og:description" content="ব্রাউজারেই EPUB বই পড়ুন।">
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;700&display=swap" rel="stylesheet">
@@ -19,23 +14,84 @@
 <body>
 <header><div class="bar">
 <a class="brand" href="index.html">প্রজেক্ট রিভাইভিং দারুল হিকমা</a>
-<nav><a href="index.html#books">বইসমূহ</a><a href="index.html#about">প্রকল্প সম্পর্কে</a>
+<nav><a href="index.html">হোম</a><a href="index.html#books">সব বই</a><a href="categories.html">বিষয়</a><a href="library.html">আমার লাইব্রেরি</a>
 <button class="toggle" id="themeBtn" onclick="dhToggleTheme()">☀ হালকা</button></nav>
 </div></header>
 
-<main>
-<h1 id="rtitle" style="color:var(--accent);font-size:1.4rem"></h1>
-<div class="controls">
-<button class="chip" id="prev">← আগের পৃষ্ঠা</button>
-<button class="chip" id="next">পরের পৃষ্ঠা →</button>
-<button class="chip" id="smaller">অক্ষর −</button>
-<button class="chip" id="bigger">অক্ষর +</button>
-<span id="loc" style="color:var(--muted)"></span>
+<main class="reader-main">
+<div class="reader-topbar">
+<a class="chip" href="index.html#books">← ফিরে যান</a>
+<div class="reader-title"><h1 id="rtitle"></h1><span id="chapterTitle"></span></div>
+<button class="chip" id="btnToc" type="button">সূচিপত্র</button>
+<button class="chip" id="btnBookmark" type="button">বুকমার্ক</button>
+<button class="chip" id="btnSettings" type="button">Aa</button>
 </div>
-<div id="viewer" style="background:#fff;color:#111;border-radius:14px;min-height:70vh;padding:1rem"></div>
 <p class="dh-sync-note" id="dhSyncNote" hidden></p>
+<div id="viewer" class="reader-viewer"></div>
+<div class="reader-botbar">
+<button class="chip" id="prev" type="button">← আগের</button>
+<div class="reader-progress"><div class="dh-progress"><div class="dh-progress-bar" id="progBar" style="width:0%"></div></div>
+<span id="loc">০%</span></div>
+<button class="chip" id="next" type="button">পরের →</button>
+</div>
 <p id="rerr" style="color:var(--muted)"></p>
 </main>
+
+<div class="dh-scrim" id="dhScrim" hidden></div>
+<aside class="dh-drawer" id="dhDrawer" hidden>
+<div class="dh-drawer-head"><b id="drawerTitle">সূচিপত্র</b>
+<button class="dh-modal-close" id="drawerClose" aria-label="বন্ধ করুন">×</button></div>
+<div class="dh-tabs">
+<button class="chip active" data-tab="toc" type="button">সূচিপত্র</button>
+<button class="chip" data-tab="bm" type="button">বুকমার্ক</button>
+<button class="chip" data-tab="notes" type="button">নোট</button>
+</div>
+<div id="tabToc" class="dh-tabpane"><p class="dh-note">লোড হচ্ছে…</p></div>
+<div id="tabBm" class="dh-tabpane" hidden></div>
+<div id="tabNotes" class="dh-tabpane" hidden>
+<textarea id="noteText" rows="4" placeholder="এই বই নিয়ে নোট লিখুন…"></textarea>
+<button class="btn" id="noteSave" type="button">নোট সংরক্ষণ করুন</button>
+<div id="notesList"></div>
+</div>
+</aside>
+
+<aside class="dh-sheet" id="dhSheet" hidden>
+<div class="dh-drawer-head"><b>পড়ার সেটিংস</b>
+<button class="dh-modal-close" id="sheetClose" aria-label="বন্ধ করুন">×</button></div>
+<p class="dh-set-label">থিম</p>
+<div class="dh-set-row" id="setTheme">
+<button class="chip" data-v="day" type="button">দিন</button>
+<button class="chip" data-v="sepia" type="button">সেপিয়া</button>
+<button class="chip" data-v="night" type="button">রাত</button>
+</div>
+<p class="dh-set-label">ফন্ট</p>
+<div class="dh-set-row" id="setFont">
+<button class="chip" data-v="serif" type="button">নোটো সেরিফ</button>
+<button class="chip" data-v="sans" type="button">হিন্দ শিলিগুড়ি</button>
+</div>
+<p class="dh-set-label">হরফের আকার</p>
+<div class="dh-set-row">
+<button class="chip" id="smaller" type="button">A−</button>
+<span id="fsLabel">১১০%</span>
+<button class="chip" id="bigger" type="button">A+</button>
+</div>
+<p class="dh-set-label">লাইন ব্যবধান</p>
+<div class="dh-set-row" id="setLine">
+<button class="chip" data-v="1.5" type="button">কম</button>
+<button class="chip" data-v="1.8" type="button">মাঝারি</button>
+<button class="chip" data-v="2.1" type="button">বেশি</button>
+</div>
+<p class="dh-set-label">পড়ার ধরন</p>
+<div class="dh-set-row" id="setFlow">
+<button class="chip" data-v="paginated" type="button">পৃষ্ঠা উল্টে</button>
+<button class="chip" data-v="scrolled" type="button">স্ক্রল করে</button>
+</div>
+</aside>
+
+<footer>
+<div class="serif"><b>প্রজেক্ট রিভাইভিং দারুল হিকমা</b></div>
+<p>স্ক্যান করা বাংলা বইয়ের পেশাদার ডিজিটাল সংস্করণ — EPUB ও A5 PDF, সম্পূর্ণ বিনামূল্যে।</p>
+</footer>
 <script src="assets/js/firebase-config.js"></script>
 <script src="assets/js/auth.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -55,43 +111,175 @@ function dhShowSyncNote(){
   document.getElementById('dhReaderLogin').onclick=function(){DH_AUTH.openLogin();};
 }
 if(window.DH_AUTH){ DH_AUTH.ready.then(dhShowSyncNote); DH_AUTH.onChange(dhShowSyncNote); }
+
+/* drawer + sheet */
+var drawer=document.getElementById('dhDrawer'), sheet=document.getElementById('dhSheet'),
+    scrim=document.getElementById('dhScrim');
+function closePanels(){ drawer.hidden=true; sheet.hidden=true; scrim.hidden=true; }
+document.getElementById('drawerClose').onclick=closePanels;
+document.getElementById('sheetClose').onclick=closePanels;
+scrim.onclick=closePanels;
+document.getElementById('btnToc').onclick=function(){
+  sheet.hidden=true; drawer.hidden=false; scrim.hidden=false; };
+document.getElementById('btnSettings').onclick=function(){
+  drawer.hidden=true; sheet.hidden=false; scrim.hidden=false; };
+document.querySelectorAll('.dh-tabs .chip').forEach(function(c){
+  c.onclick=function(){
+    document.querySelectorAll('.dh-tabs .chip').forEach(function(x){x.classList.remove('active');});
+    c.classList.add('active');
+    document.getElementById('tabToc').hidden=c.dataset.tab!=='toc';
+    document.getElementById('tabBm').hidden=c.dataset.tab!=='bm';
+    document.getElementById('tabNotes').hidden=c.dataset.tab!=='notes';
+    document.getElementById('drawerTitle').textContent=
+      c.dataset.tab==='toc'?'সূচিপত্র':(c.dataset.tab==='bm'?'বুকমার্ক':'নোট');
+  };
+});
+
 if(!file){document.getElementById('rerr').textContent='কোনো বই নির্দিষ্ট করা হয়নি।';}
 else{
+  var settings={theme:'day',font:'serif',size:110,line:'1.8',flow:'paginated'};
+  try{ Object.assign(settings,JSON.parse(localStorage.getItem('dh-reader')||'{}')); }catch(e){}
   var book=ePub('books/'+file);
-  var rendition=book.renderTo('viewer',{width:'100%',height:'72vh',spread:'none'});
-  var size=110;
-  rendition.themes.fontSize(size+'%');
+  var rendition=book.renderTo('viewer',{width:'100%',height:'72vh',spread:'none',flow:settings.flow});
+  var currentCfi=null, currentPct=0, bookmarks=[], notes=[];
+
+  function applySettings(){
+    var themes={
+      day:{body:{background:'#ffffff',color:'#16191a'}},
+      sepia:{body:{background:'#f4ecd8',color:'#433422'}},
+      night:{body:{background:'#17222d',color:'#e8ecef'}}
+    };
+    rendition.themes.register('dh',themes[settings.theme]);
+    rendition.themes.select('dh');
+    rendition.themes.font(settings.font==='serif'
+      ? '"Noto Serif Bengali",serif' : '"Hind Siliguri",sans-serif');
+    rendition.themes.fontSize(settings.size+'%');
+    rendition.themes.override('line-height',settings.line);
+    document.getElementById('viewer').style.background=
+      settings.theme==='night'?'#17222d':(settings.theme==='sepia'?'#f4ecd8':'#fff');
+    document.getElementById('fsLabel').textContent=DH_AUTH.bn(settings.size)+'%';
+    [['setTheme',settings.theme],['setFont',settings.font],
+     ['setLine',settings.line],['setFlow',settings.flow]].forEach(function(pair){
+      document.querySelectorAll('#'+pair[0]+' .chip').forEach(function(c){
+        c.classList.toggle('active',c.dataset.v===String(pair[1]));
+      });
+    });
+    try{localStorage.setItem('dh-reader',JSON.stringify(settings));}catch(e){}
+  }
+  function bindSetting(id,key,after){
+    document.querySelectorAll('#'+id+' .chip').forEach(function(c){
+      c.onclick=function(){ settings[key]=c.dataset.v; applySettings(); if(after)after(); };
+    });
+  }
+  bindSetting('setTheme','theme'); bindSetting('setFont','font');
+  bindSetting('setLine','line');
+  bindSetting('setFlow','flow',function(){
+    rendition.flow(settings.flow);
+    if(currentCfi) rendition.display(currentCfi);
+  });
+  document.getElementById('bigger').onclick=function(){
+    settings.size=Math.min(200,settings.size+10); applySettings(); };
+  document.getElementById('smaller').onclick=function(){
+    settings.size=Math.max(70,settings.size-10); applySettings(); };
+  applySettings();
+
   book.ready.then(function(){ return book.locations.generate(1600); }).catch(function(){});
-  var startAt = (window.DH_AUTH && slug)
-    ? DH_AUTH.getProgress(slug).then(function(pr){ return (pr && pr.cfi) ? pr.cfi : undefined; })
+  book.loaded.navigation.then(function(nav){
+    var el=document.getElementById('tabToc');
+    if(!nav||!nav.toc||!nav.toc.length){ el.innerHTML='<p class="dh-note">সূচিপত্র পাওয়া যায়নি।</p>'; return; }
+    el.innerHTML=nav.toc.map(function(item,i){
+      return '<a href="#" class="toc-item" data-href="'+item.href.replace(/"/g,'&quot;')+'">'+
+        (i+1)+'. '+item.label.trim()+'</a>';
+    }).join('');
+    el.querySelectorAll('.toc-item').forEach(function(a){
+      a.onclick=function(e){ e.preventDefault(); rendition.display(a.dataset.href); closePanels(); };
+    });
+  }).catch(function(){});
+
+  function renderBookmarks(){
+    var el=document.getElementById('tabBm');
+    el.innerHTML=bookmarks.length?bookmarks.map(function(b,i){
+      return '<div class="bm-item"><a href="#" data-i="'+i+'">'+b.label+'</a>'+
+        '<button class="chip" data-del="'+i+'" type="button">মুছুন</button></div>';
+    }).join(''):'<p class="dh-note">এখনো বুকমার্ক নেই। পড়ার সময় উপরের "বুকমার্ক" বোতাম চাপুন।</p>';
+    el.querySelectorAll('a[data-i]').forEach(function(a){
+      a.onclick=function(e){ e.preventDefault();
+        rendition.display(bookmarks[+a.dataset.i].cfi); closePanels(); };
+    });
+    el.querySelectorAll('button[data-del]').forEach(function(btn){
+      btn.onclick=function(){
+        bookmarks.splice(+btn.dataset.del,1);
+        DH_AUTH.saveBookmarks(slug,bookmarks); renderBookmarks();
+      };
+    });
+  }
+  function renderNotes(){
+    var el=document.getElementById('notesList');
+    el.innerHTML=notes.map(function(n,i){
+      return '<div class="bm-item"><span>'+n.text.replace(/</g,'&lt;')+'</span>'+
+        '<button class="chip" data-del="'+i+'" type="button">মুছুন</button></div>';
+    }).join('');
+    el.querySelectorAll('button[data-del]').forEach(function(btn){
+      btn.onclick=function(){
+        notes.splice(+btn.dataset.del,1);
+        DH_AUTH.saveNotes(slug,notes); renderNotes();
+      };
+    });
+  }
+  if(window.DH_AUTH && slug){
+    DH_AUTH.getBookmarks(slug).then(function(items){ bookmarks=items||[]; renderBookmarks(); });
+    DH_AUTH.getNotes(slug).then(function(items){ notes=items||[]; renderNotes(); });
+  }
+  document.getElementById('btnBookmark').onclick=function(){
+    if(!currentCfi) return;
+    var label=DH_AUTH.bn(Math.round(currentPct))+'% — '+
+      new Date().toLocaleDateString('bn-BD');
+    bookmarks.push({cfi:currentCfi,label:label,at:Date.now()});
+    DH_AUTH.saveBookmarks(slug,bookmarks); renderBookmarks();
+    document.getElementById('btnBookmark').textContent='বুকমার্ক হয়েছে ✓';
+    setTimeout(function(){document.getElementById('btnBookmark').textContent='বুকমার্ক';},1800);
+  };
+  document.getElementById('noteSave').onclick=function(){
+    var ta=document.getElementById('noteText');
+    if(!ta.value.trim()) return;
+    notes.unshift({text:ta.value.trim(),cfi:currentCfi,at:Date.now()});
+    DH_AUTH.saveNotes(slug,notes); ta.value=''; renderNotes();
+  };
+
+  var startAt=(window.DH_AUTH && slug)
+    ? DH_AUTH.getProgress(slug).then(function(pr){ return (pr&&pr.cfi)?pr.cfi:undefined; })
         .catch(function(){ return undefined; })
     : Promise.resolve(undefined);
-  startAt.then(function(cfi){
-    return rendition.display(cfi);
-  }).catch(function(e){
-    rendition.display().catch(function(e2){
-      document.getElementById('rerr').textContent='বইটি লোড করা যায়নি: '+e2;
+  startAt.then(function(cfi){ return rendition.display(cfi); })
+    .catch(function(){
+      rendition.display().catch(function(e){
+        document.getElementById('rerr').textContent='বইটি লোড করা যায়নি: '+e;
+      });
     });
-  });
   document.getElementById('prev').onclick=function(){rendition.prev();};
   document.getElementById('next').onclick=function(){rendition.next();};
-  document.getElementById('bigger').onclick=function(){size=Math.min(200,size+10);rendition.themes.fontSize(size+'%');};
-  document.getElementById('smaller').onclick=function(){size=Math.max(70,size-10);rendition.themes.fontSize(size+'%');};
-  document.addEventListener('keyup',function(e){if(e.key==='ArrowLeft')rendition.prev();if(e.key==='ArrowRight')rendition.next();});
+  document.addEventListener('keyup',function(e){
+    if(e.key==='ArrowLeft')rendition.prev();
+    if(e.key==='ArrowRight')rendition.next();
+  });
   var saveTimer=null;
   rendition.on('relocated',function(loc){
     if(!loc||!loc.start) return;
+    currentCfi=loc.start.cfi;
     var pct=null;
     try{
-      if(book.locations && book.locations.length())
+      if(book.locations&&book.locations.length())
         pct=book.locations.percentageFromCfi(loc.start.cfi);
     }catch(e){}
-    if(pct==null && loc.start.percentage!=null) pct=loc.start.percentage;
-    if(pct!=null)
-      document.getElementById('loc').textContent=DH_AUTH.bn(Math.round(pct*100))+'%';
-    if(window.DH_AUTH && slug && loc.start.cfi){
+    if(pct==null&&loc.start.percentage!=null) pct=loc.start.percentage;
+    if(pct!=null){
+      currentPct=pct*100;
+      document.getElementById('loc').textContent=DH_AUTH.bn(Math.round(currentPct))+'%';
+      document.getElementById('progBar').style.width=Math.round(currentPct)+'%';
+    }
+    if(window.DH_AUTH&&slug&&currentCfi){
       clearTimeout(saveTimer);
-      var cfi=loc.start.cfi, percent=(pct==null?0:Math.round(pct*100));
+      var cfi=currentCfi, percent=Math.round(currentPct);
       saveTimer=setTimeout(function(){
         DH_AUTH.saveProgress(slug,{cfi:cfi,percent:percent,title:title});
       },1500);
@@ -99,9 +287,5 @@ else{
   });
 }
 </script>
-<footer>
-<div class="serif"><b>প্রজেক্ট রিভাইভিং দারুল হিকমা</b></div>
-<p>স্ক্যান করা বাংলা বইয়ের পেশাদার ডিজিটাল সংস্করণ — EPUB ও A5 PDF, সম্পূর্ণ বিনামূল্যে।</p>
-</footer>
 </body>
 </html>

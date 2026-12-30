@@ -95,6 +95,149 @@
     });
   }
 
+
+  /* ---------- আমার লাইব্রেরি (shelf), বুকমার্ক, নোট ---------- */
+  function localObj(key) {
+    try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; }
+    catch (e) { return {}; }
+  }
+  function localSet(key, obj) {
+    try { localStorage.setItem(key, JSON.stringify(obj)); } catch (e) {}
+  }
+  function fsUserDoc(coll, slug) {
+    return db.collection('users').doc(user.uid).collection(coll).doc(slug);
+  }
+  function toggleShelf(slug, title) {
+    return getShelf().then(function (shelf) {
+      var saved = !shelf[slug];
+      if (saved) shelf[slug] = { title: title || '', addedAt: Date.now() };
+      else delete shelf[slug];
+      localSet('dh-shelf', shelf);
+      if (CONFIGURED && user && db) {
+        var ref = fsUserDoc('shelf', slug);
+        if (saved) ref.set(shelf[slug]).catch(function () {});
+        else ref.delete().catch(function () {});
+      }
+      renderShelfBtn(); renderLibrary();
+      return saved;
+    });
+  }
+  function getShelf() {
+    return readyPromise.then(function () {
+      var local = localObj('dh-shelf');
+      if (!(CONFIGURED && user && db)) return local;
+      return db.collection('users').doc(user.uid).collection('shelf').get()
+        .then(function (qs) {
+          var merged = {};
+          Object.keys(local).forEach(function (k) { merged[k] = local[k]; });
+          qs.forEach(function (doc) { merged[doc.id] = doc.data(); });
+          return merged;
+        }).catch(function () { return local; });
+    });
+  }
+  function getList(coll, slug) { /* bookmarks / notes: {items:[...]} */
+    return readyPromise.then(function () {
+      var local = (localObj('dh-' + coll)[slug] || {}).items || [];
+      if (!(CONFIGURED && user && db)) return local;
+      return fsUserDoc(coll, slug).get().then(function (snap) {
+        return snap.exists ? (snap.data().items || []) : local;
+      }).catch(function () { return local; });
+    });
+  }
+  function saveList(coll, slug, items) {
+    var all = localObj('dh-' + coll);
+    all[slug] = { items: items, updatedAt: Date.now() };
+    localSet('dh-' + coll, all);
+    if (CONFIGURED && user && db) {
+      fsUserDoc(coll, slug).set({ items: items, updatedAt: Date.now() })
+        .catch(function () {});
+    }
+  }
+  function currentSlug() {
+    var m = location.pathname.match(/\/books\/([^\/]+)\/?/);
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+  function renderShelfBtn() {
+    var btn = document.getElementById('dhShelfBtn');
+    var slug = currentSlug();
+    if (!btn || !slug) return;
+    getShelf().then(function (shelf) {
+      var saved = !!shelf[slug];
+      btn.textContent = saved ? 'লাইব্রেরিতে আছে ✓' : 'লাইব্রেরিতে রাখুন';
+      btn.classList.toggle('active', saved);
+    });
+  }
+  function initBookButtons() {
+    var slug = currentSlug();
+    if (!slug) return;
+    var btn = document.getElementById('dhShelfBtn');
+    if (btn && !btn.dataset.bound) {
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', function () {
+        var t = document.querySelector('.detail h1');
+        toggleShelf(slug, t ? t.textContent : '');
+      });
+    }
+    var share = document.getElementById('dhShareBtn');
+    if (share && !share.dataset.bound) {
+      share.dataset.bound = '1';
+      share.addEventListener('click', function () {
+        var t = document.querySelector('.detail h1');
+        var data = { title: t ? t.textContent : document.title, url: location.href };
+        if (navigator.share) navigator.share(data).catch(function () {});
+        else if (navigator.clipboard) {
+          navigator.clipboard.writeText(location.href).then(function () {
+            share.textContent = 'লিংক কপি হয়েছে ✓';
+            setTimeout(function () { share.textContent = 'শেয়ার'; }, 2000);
+          });
+        }
+      });
+    }
+    renderShelfBtn();
+  }
+  function renderLibrary() {
+    var el = document.getElementById('dhLibrary');
+    if (!el) return;
+    Promise.all([getShelf(), getAllProgress(),
+      fetch(BASE + 'search.json').then(function (r) { return r.json(); }).catch(function () { return []; })
+    ]).then(function (res) {
+      var shelf = res[0], progress = res[1], books = res[2];
+      var byId = {};
+      books.forEach(function (b) { byId[b.book_id] = b; });
+      function card(slug, extra) {
+        var b = byId[slug]; if (!b) return '';
+        return '<article class="card"><a href="' + BASE + esc(b.url) + '">' +
+          '<img loading="lazy" src="' + BASE + esc(b.cover) + '" alt="' + esc(b.title) + '"></a>' +
+          '<div class="body"><span class="tag">' + esc(b.category_bn) + '</span>' +
+          '<h3><a href="' + BASE + esc(b.url) + '">' + esc(b.title) + '</a></h3>' +
+          '<div class="author">' + esc(b.author) + '</div>' + (extra || '') +
+          '<a class="btn dh-continue-btn" href="' + BASE + 'reader.html?file=' +
+            encodeURIComponent(slug + '.epub') + '&title=' + encodeURIComponent(b.title) +
+            '">অনলাইনে পড়ুন</a></div></article>';
+      }
+      var shelfSlugs = Object.keys(shelf).filter(function (s) { return byId[s]; });
+      var progSlugs = Object.keys(progress).filter(function (s) {
+        return byId[s] && progress[s] && progress[s].cfi;
+      }).sort(function (a, b) {
+        return (progress[b].updatedAt || 0) - (progress[a].updatedAt || 0);
+      });
+      var html = '<p class="eyebrow">আমার তাক</p><h2>সংরক্ষিত বই</h2>';
+      html += shelfSlugs.length
+        ? '<div class="grid">' + shelfSlugs.map(function (s) { return card(s); }).join('') + '</div>'
+        : '<p class="dh-note">এখনো কোনো বই সংরক্ষণ করা হয়নি। বইয়ের পৃষ্ঠায় "লাইব্রেরিতে রাখুন" চাপলেই এখানে যোগ হবে।</p>';
+      html += '<p class="eyebrow" style="margin-top:2.2rem">চালিয়ে যান</p><h2>পড়ার ইতিহাস</h2>';
+      html += progSlugs.length
+        ? '<div class="grid">' + progSlugs.map(function (s) {
+            var pct = Math.max(0, Math.min(100, Math.round(progress[s].percent || 0)));
+            return card(s, '<div class="dh-progress"><div class="dh-progress-bar" style="width:' +
+              pct + '%"></div></div><div class="meta">' + bn(pct) + '% পড়া হয়েছে</div>');
+          }).join('') + '</div>'
+        : '<p class="dh-note">এখনো পড়া শুরু হয়নি।</p>';
+      if (!user) html += '<p class="dh-note" style="margin-top:1.4rem">লগইন করলে আপনার তাক ও পড়ার অগ্রগতি সব ডিভাইসে সংরক্ষিত থাকবে।</p>';
+      el.innerHTML = html;
+    });
+  }
+
   /* ---------- Header UI + modal ---------- */
   function injectUI() {
     var nav = document.querySelector('header .bar nav');
@@ -219,6 +362,8 @@
     listeners.forEach(function (fn) { try { fn(user); } catch (e) {} });
     renderContinue();
     renderBookProgress();
+    renderShelfBtn();
+    renderLibrary();
   }
 
   /* ---------- Homepage: আমার পড়া ---------- */
@@ -318,15 +463,21 @@
     saveProgress: saveProgress,
     getProgress: getProgress,
     getAllProgress: getAllProgress,
+    toggleShelf: toggleShelf,
+    getShelf: getShelf,
+    getBookmarks: function (slug) { return getList('bookmarks', slug); },
+    saveBookmarks: function (slug, items) { saveList('bookmarks', slug, items); },
+    getNotes: function (slug) { return getList('notes', slug); },
+    saveNotes: function (slug, items) { saveList('notes', slug, items); },
     bn: bn
   };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
-      injectUI(); renderContinue(); renderBookProgress();
+      injectUI(); renderContinue(); renderBookProgress(); initBookButtons(); renderLibrary(); initBookButtons(); renderLibrary();
     });
   } else {
-    injectUI(); renderContinue(); renderBookProgress();
+    injectUI(); renderContinue(); renderBookProgress(); initBookButtons(); renderLibrary();
   }
   initFirebase();
 })();

@@ -19,8 +19,7 @@
 <body>
 <header><div class="bar">
 <a class="brand" href="index.html">প্রজেক্ট রিভাইভিং দারুল হিকমা</a>
-<nav><a href="index.html#books">বইসমূহ</a><a href="index.html#about">প্রকল্প সম্পর্কে</a>
-<button class="toggle" id="themeBtn" onclick="dhToggleTheme()">☀ হালকা</button></nav>
+<nav><a href="index.html">হোম</a><a href="index.html#books">সব বই</a><a href="categories.html">বিষয়</a><a href="library.html">আমার লাইব্রেরি</a><button class="toggle" id="themeBtn" onclick="dhToggleTheme()">☀ হালকা</button></nav>
 </div></header>
 
 <main>
@@ -66,7 +65,8 @@
 <p>স্ক্যান করা বাংলা বইয়ের পেশাদার ডিজিটাল সংস্করণ — EPUB ও A5 PDF, সম্পূর্ণ বিনামূল্যে।</p>
 </footer>
 <script>
-var BOOKS=[], topic='all';
+var BOOKS=[], topic=new URLSearchParams(location.search).get('topic')||'all';
+document.querySelectorAll('.chip[data-topic]').forEach(function(c){c.classList.toggle('active',c.dataset.topic===topic);});
 function bn(n){return String(n).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];}).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
 function render(){
   var q=document.getElementById('q').value.trim();
@@ -81,9 +81,11 @@ function render(){
     '<h3><a href="'+b.url+'">'+b.title+'</a></h3>'+
     '<div class="author">'+b.author+'</div>'+
     '<div class="meta">'+'~'+bn(b.words)+' শব্দ'+(b.notes?' · '+bn(b.notes)+' টীকা':'')+'</div>'+
+    '<button class="chip dh-card-save" data-slug="'+b.book_id+'" data-title="'+b.title+'">লাইব্রেরিতে রাখুন</button>'+
     '</div></article>';
   }).join('');
 }
+document.getElementById('grid').addEventListener('click',function(e){var btn=e.target.closest('.dh-card-save');if(!btn||!window.DH_AUTH)return;DH_AUTH.toggleShelf(btn.dataset.slug,btn.dataset.title).then(function(saved){btn.textContent=saved?'লাইব্রেরিতে আছে ✓':'লাইব্রেরিতে রাখুন';btn.classList.toggle('active',saved);});});
 fetch('search.json').then(function(r){return r.json();}).then(function(d){BOOKS=d;render();});
 document.getElementById('q').addEventListener('input',render);
 document.querySelectorAll('.chip').forEach(function(c){c.addEventListener('click',function(){
