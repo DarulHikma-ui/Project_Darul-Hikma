@@ -35,6 +35,8 @@
 </div>
 </div>
 
+<section class="dh-continue" id="dhContinue" hidden></section>
+
 <div class="controls" id="books">
 <input id="q" type="search" placeholder="বই বা লেখক খুঁজুন…" aria-label="খুঁজুন">
 <button class="chip active" data-topic="all">সব</button>
@@ -86,5 +88,7 @@ document.querySelectorAll('.chip').forEach(function(c){c.addEventListener('click
   c.classList.add('active');topic=c.dataset.topic;render();
 });});
 </script>
+<script src="assets/js/firebase-config.js"></script>
+<script src="assets/js/auth.js"></script>
 </body>
 </html>

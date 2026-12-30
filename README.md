@@ -40,3 +40,53 @@
 4. `books/<slug>/index.html` তৈরি করুন — যেকোনো বিদ্যমান বইয়ের পৃষ্ঠা কপি করে শিরোনাম, লেখক, মেটা টেবিল ও ফাইলের নাম বদলে দিন।
 5. হোমপেজের পরিসংখ্যান (বই/পৃষ্ঠা/শব্দ/টীকা) হালনাগাদ করুন।
 6. কমিট ও পুশ করুন — GitHub Pages নিজে থেকেই আপডেট হবে।
+
+## লগইন ও পড়ার অগ্রগতি (Firebase)
+
+সাইটে ইমেইল/পাসওয়ার্ড ও Google লগইন এবং পড়ার অগ্রগতি সংরক্ষণের ব্যবস্থা আছে
+(`assets/js/auth.js`)। ব্যাকএন্ড হিসেবে Firebase-এর ফ্রি টিয়ার ব্যবহার হয় —
+GitHub Pages স্ট্যাটিক হোস্টিংয়েই চলবে, কোনো সার্ভার লাগবে না।
+`assets/js/firebase-config.js`-এ আসল কনফিগ বসানোর আগ পর্যন্ত লগইন বন্ধ থাকবে
+(সাইটে "সেটআপ করা হচ্ছে" বার্তা দেখাবে) এবং অগ্রগতি শুধু ব্রাউজারের
+localStorage-এ সংরক্ষিত হবে।
+
+### সেটআপের ধাপ (একবারই)
+
+1. https://console.firebase.google.com -এ গিয়ে **Add project** দিয়ে নতুন
+   প্রজেক্ট তৈরি করুন (নাম যেমন `darul-hikma`)। Google Analytics লাগবে না।
+2. প্রজেক্টের হোমে **Web** আইকন (`</>`) দিয়ে একটি ওয়েব অ্যাপ যোগ করুন
+   (নাম যেমন `darul-hikma-site`)। Firebase একটি `firebaseConfig` অবজেক্ট দেখাবে।
+3. সেই কনফিগের মানগুলো `assets/js/firebase-config.js`-এর
+   `DH_FIREBASE_CONFIG`-এ বসান (`REPLACE_ME` গুলো বদলে দিন), তারপর কমিট/পুশ করুন।
+   এই কনফিগ পাবলিক হলেও সমস্যা নেই — নিরাপত্তা আসে নিচের Firestore rules থেকে।
+4. বাম মেনুতে **Build → Authentication → Get started**, তারপর
+   **Sign-in method** ট্যাবে দুটি প্রোভাইডার চালু করুন:
+   - **Email/Password** → Enable
+   - **Google** → Enable (সাপোর্ট ইমেইল হিসেবে নিজের ইমেইল দিন)
+5. **Authentication → Settings → Authorized domains**-এ
+   `darulhikma-ui.github.io` ডোমেইনটি যোগ করুন (নাহলে Google লগইন কাজ করবে না)।
+6. বাম মেনুতে **Build → Firestore Database → Create database** —
+   Production mode সিলেক্ট করে কাছের একটি লোকেশন (যেমন `asia-south1`) বেছে নিন।
+7. Firestore-এর **Rules** ট্যাবে নিচের rules বসিয়ে **Publish** করুন:
+
+   ```
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       match /users/{userId}/progress/{bookId} {
+         allow read, write: if request.auth != null && request.auth.uid == userId;
+       }
+     }
+   }
+   ```
+
+   এতে প্রতিটি পাঠক শুধু নিজের অগ্রগতিই পড়তে/লিখতে পারবে।
+
+### কীভাবে কাজ করে
+
+- লগইন করা পাঠকের অগ্রগতি Firestore-এ
+  `users/{uid}/progress/{bookSlug}` ডকুমেন্টে (`cfi`, `percent`, `title`,
+  `updatedAt`) সংরক্ষিত হয়; বই আবার খুললে সেখান থেকেই পড়া শুরু হয়।
+- লগইন ছাড়া অগ্রগতি ব্রাউজারের localStorage-এ থাকে।
+- হোমপেজে "আমার পড়া" অংশে চলমান বইগুলো অগ্রগতিসহ দেখায়; বইয়ের পৃষ্ঠায়
+  "পড়া চালিয়ে যান" বোতাম আসে।

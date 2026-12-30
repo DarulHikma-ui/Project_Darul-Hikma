@@ -33,30 +33,69 @@
 <span id="loc" style="color:var(--muted)"></span>
 </div>
 <div id="viewer" style="background:#fff;color:#111;border-radius:14px;min-height:70vh;padding:1rem"></div>
+<p class="dh-sync-note" id="dhSyncNote" hidden></p>
 <p id="rerr" style="color:var(--muted)"></p>
 </main>
+<script src="assets/js/firebase-config.js"></script>
+<script src="assets/js/auth.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js"></script>
 <script>
 var p=new URLSearchParams(location.search);
 var file=p.get('file')||'', title=p.get('title')||'বই';
+var slug=file.replace(/\.epub$/i,'');
 document.getElementById('rtitle').textContent=title;
 document.title=title+' — অনলাইনে পড়ুন';
+function dhShowSyncNote(){
+  var el=document.getElementById('dhSyncNote');
+  if(window.DH_AUTH && DH_AUTH.user){ el.hidden=true; return; }
+  el.innerHTML='আপনার পড়ার অগ্রগতি এই ব্রাউজারে সংরক্ষিত হচ্ছে। '+
+    '<button type="button" id="dhReaderLogin">লগইন করুন</button> — তাহলে সব ডিভাইসে অগ্রগতি মিলবে।';
+  el.hidden=false;
+  document.getElementById('dhReaderLogin').onclick=function(){DH_AUTH.openLogin();};
+}
+if(window.DH_AUTH){ DH_AUTH.ready.then(dhShowSyncNote); DH_AUTH.onChange(dhShowSyncNote); }
 if(!file){document.getElementById('rerr').textContent='কোনো বই নির্দিষ্ট করা হয়নি।';}
 else{
   var book=ePub('books/'+file);
   var rendition=book.renderTo('viewer',{width:'100%',height:'72vh',spread:'none'});
   var size=110;
-  rendition.display().catch(function(e){document.getElementById('rerr').textContent='বইটি লোড করা যায়নি: '+e;});
   rendition.themes.fontSize(size+'%');
+  book.ready.then(function(){ return book.locations.generate(1600); }).catch(function(){});
+  var startAt = (window.DH_AUTH && slug)
+    ? DH_AUTH.getProgress(slug).then(function(pr){ return (pr && pr.cfi) ? pr.cfi : undefined; })
+        .catch(function(){ return undefined; })
+    : Promise.resolve(undefined);
+  startAt.then(function(cfi){
+    return rendition.display(cfi);
+  }).catch(function(e){
+    rendition.display().catch(function(e2){
+      document.getElementById('rerr').textContent='বইটি লোড করা যায়নি: '+e2;
+    });
+  });
   document.getElementById('prev').onclick=function(){rendition.prev();};
   document.getElementById('next').onclick=function(){rendition.next();};
   document.getElementById('bigger').onclick=function(){size=Math.min(200,size+10);rendition.themes.fontSize(size+'%');};
   document.getElementById('smaller').onclick=function(){size=Math.max(70,size-10);rendition.themes.fontSize(size+'%');};
   document.addEventListener('keyup',function(e){if(e.key==='ArrowLeft')rendition.prev();if(e.key==='ArrowRight')rendition.next();});
+  var saveTimer=null;
   rendition.on('relocated',function(loc){
-    if(loc&&loc.start&&loc.start.percentage!=null)
-      document.getElementById('loc').textContent=Math.round(loc.start.percentage*100)+'%'.replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];});
+    if(!loc||!loc.start) return;
+    var pct=null;
+    try{
+      if(book.locations && book.locations.length())
+        pct=book.locations.percentageFromCfi(loc.start.cfi);
+    }catch(e){}
+    if(pct==null && loc.start.percentage!=null) pct=loc.start.percentage;
+    if(pct!=null)
+      document.getElementById('loc').textContent=DH_AUTH.bn(Math.round(pct*100))+'%';
+    if(window.DH_AUTH && slug && loc.start.cfi){
+      clearTimeout(saveTimer);
+      var cfi=loc.start.cfi, percent=(pct==null?0:Math.round(pct*100));
+      saveTimer=setTimeout(function(){
+        DH_AUTH.saveProgress(slug,{cfi:cfi,percent:percent,title:title});
+      },1500);
+    }
   });
 }
 </script>
