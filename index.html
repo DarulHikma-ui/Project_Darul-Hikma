@@ -30,7 +30,6 @@
 <div class="credit">আধুনিকায়নে<br><b>সায়েম ইসতিয়াক</b></div>
 <div class="stats">
 <div class="stat"><b>৮টি</b><span>বই</span></div>
-<div class="stat"><b>১,১৪৬</b><span>স্ক্যান পৃষ্ঠা</span></div>
 <div class="stat"><b>~২,৬৪,৪০০</b><span>শব্দ</span></div>
 <div class="stat"><b>৭৬৮</b><span>লিংক করা টীকা</span></div>
 </div>
@@ -77,7 +76,7 @@ function render(){
     '<div class="body"><span class="tag">'+b.category_bn+'</span>'+
     '<h3><a href="'+b.url+'">'+b.title+'</a></h3>'+
     '<div class="author">'+b.author+'</div>'+
-    '<div class="meta">'+bn(b.scanned_pages)+' স্ক্যান পৃষ্ঠা · ~'+bn(b.words)+' শব্দ'+(b.notes?' · '+bn(b.notes)+' টীকা':'')+'</div>'+
+    '<div class="meta">'+'~'+bn(b.words)+' শব্দ'+(b.notes?' · '+bn(b.notes)+' টীকা':'')+'</div>'+
     '</div></article>';
   }).join('');
 }
